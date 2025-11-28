@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔧 DANIX AUTO - Gerador de Script</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: linear-gradient(135deg, #1a1a2e, #16213e); color: white; min-height: 100vh; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; background: rgba(255,255,255,0.1); border-radius: 15px; padding: 30px; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2); }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; background: linear-gradient(45deg, #00ff88, #00ccff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; color: #00ccff; }
+        input, textarea { width: 100%; padding: 12px; border: none; border-radius: 8px; background: rgba(255,255,255,0.1); color: white; font-size: 16px; border: 1px solid rgba(255,255,255,0.3); }
+        textarea { height: 120px; resize: vertical; }
+        .btn { background: linear-gradient(45deg, #00ff88, #00ccff); color: #1a1a2e; border: none; padding: 15px 30px; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; transition: transform 0.3s; width: 100%; }
+        .btn:hover { transform: translateY(-2px); }
+        .result { margin-top: 30px; padding: 20px; background: rgba(0,0,0,0.3); border-radius: 10px; display: none; }
+        .key-display { background: rgba(0,255,136,0.1); padding: 15px; border-radius: 8px; margin: 15px 0; border: 1px solid #00ff88; }
+        .copy-btn { background: #ffaa00; color: #1a1a2e; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; margin-top: 10px; }
+        .step { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎄 DANIX AUTO V1</h1>
+            <p>Gerador de Script Profissional</p>
+        </div>
+
+        <div class="form-group">
+            <label for="webhook">🔗 Webhook do Discord:</label>
+            <input type="text" id="webhook" placeholder="https://discord.com/api/webhooks/...">
+        </div>
+
+        <div class="form-group">
+            <label for="backupWebhook">🔄 Webhook de Backup (opcional):</label>
+            <input type="text" id="backupWebhook" placeholder="https://discord.com/api/webhooks/...">
+        </div>
+
+        <button class="btn" onclick="generateScript()">⚡ GERAR SCRIPT</button>
+
+        <div id="result" class="result">
+            <h3>✅ SCRIPT GERADO COM SUCESSO!</h3>
+            
+            <div class="key-display">
+                <strong>🔑 SUA KEY:</strong>
+                <div id="generatedKey" style="font-family: monospace; margin: 10px 0; padding: 10px; background: rgba(0,0,0,0.5); border-radius: 5px;"></div>
+                <button class="copy-btn" onclick="copyKey()">📋 Copiar Key</button>
+            </div>
+
+            <div class="step">
+                <h4>📝 PASSO 1: Configure o Pastebin</h4>
+                <p>Crie um paste em <strong>pastebin.com</strong> com este conteúdo:</p>
+                <textarea id="pastebinContent" readonly style="height: 100px; font-family: monospace; font-size: 12px;"></textarea>
+                <button class="copy-btn" onclick="copyPastebin()">📋 Copiar Conteúdo</button>
+            </div>
+
+            <div class="step">
+                <h4>🎮 PASSO 2: Script Final</h4>
+                <p>Use este código no Roblox:</p>
+                <textarea id="finalScript" readonly style="height: 150px; font-family: monospace; font-size: 12px;"></textarea>
+                <button class="copy-btn" onclick="copyScript()">📋 Copiar Script</button>
+            </div>
+
+            <div class="step">
+                <h4>🔧 COMO USAR:</h4>
+                <p>1. Cole o conteúdo no Pastebin e anote o ID</p>
+                <p>2. Execute o script no Roblox</p>
+                <p>3. Cole o link do servidor privado</p>
+                <p>4. Os dados serão enviados para seu Discord!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function generateRandomKey() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let key = 'DANI-';
+            for (let i = 0; i < 8; i++) {
+                key += chars.charAt(Math.floor(Math.random() * chars.length));
+                if (i === 3) key += '-';
+            }
+            return key;
+        }
+
+        function generateScript() {
+            const webhook = document.getElementById('webhook').value;
+            const backupWebhook = document.getElementById('backupWebhook').value || webhook;
+            
+            if (!webhook) {
+                alert('❌ Por favor, insira pelo menos um webhook!');
+                return;
+            }
+
+            const key = generateRandomKey();
+            const pasteId = 'DANIX' + Date.now().toString().slice(-6);
+
+            // Conteúdo do Pastebin
+            const pastebinContent = {
+                webhook_user: webhook,
+                webhook_backup: backupWebhook
+            };
+
+            // Script final
+            const finalScript = `-- DANIX AUTO SCRIPT V1
+-- Key: ${key}
+
+_G.DANIX_KEY = "${key}"
+_G.PASTE_ID = "${pasteId}"
+
+loadstring(game:HttpGet("https://raw.githubusercontent.com/seuusuario/danix-auto/main/script.lua"))()`;
+
+            // Atualizar interface
+            document.getElementById('generatedKey').textContent = key;
+            document.getElementById('pastebinContent').value = JSON.stringify(pastebinContent, null, 2);
+            document.getElementById('finalScript').value = finalScript;
+            document.getElementById('result').style.display = 'block';
+        }
+
+        function copyKey() {
+            navigator.clipboard.writeText(document.getElementById('generatedKey').textContent);
+            alert('✅ Key copiada!');
+        }
+
+        function copyPastebin() {
+            navigator.clipboard.writeText(document.getElementById('pastebinContent').value);
+            alert('✅ Conteúdo do Pastebin copiado!');
+        }
+
+        function copyScript() {
+            navigator.clipboard.writeText(document.getElementById('finalScript').value);
+            alert('✅ Script copiado!');
+        }
+    </script>
+</body>
+</html>
